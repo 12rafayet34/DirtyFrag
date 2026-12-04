@@ -78,6 +78,8 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         updateVendorTargetsUi();
         binding.btnSelectKsud.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KSUD));
         binding.btnUseManagerKsud.setOnClickListener(v -> useManagerKsud());
+        binding.btnPickManager.setOnClickListener(v -> ManagerPicker.show(this, this::refreshManager));
+        refreshManager();
         binding.btnSelectKo.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KO));
         binding.btnUseBundledKo.setOnClickListener(v -> useBundledKo());
         binding.btnSaveVendorTargets.setOnClickListener(v -> saveVendorTargets());

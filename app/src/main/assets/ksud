@@ -1,47 +1,62 @@
 #!/system/bin/sh
-# ksud loader — DirtyFrag
-# order: custom file -> our manager (libtile.so) -> KernelSU -> ReSukiSU -> system
+# ── DirtyFrag ksud loader ────────────────────────────────────────
+# our manager  : com.acme.tileblitz  · daemon file  libtile.so
+# installed as : /data/adb/.dusk     · dir  /data/adb/dusk  · modules /data/adb/pmods
+# ────────────────────────────────────────────────────────────────
 
-CUSTOM=/data/user_de/0/com.acme.tlbtools/ksud.custom
+SEL="$(dirname "$0")/ksud.selected"
+CUSTOM="$(dirname "$0")/ksud.custom"
 
+# 1) হাতে বেছে নেওয়া ফাইল
 if [ -x "$CUSTOM" ]; then
     KSUD="$CUSTOM"
-else
-    # 1) our own root manager (Tile Blitz) — daemon shipped as libtile.so
+fi
+
+# 2) অ্যাপের picker থেকে বেছে নেওয়া ম্যানেজার
+if [ -z "$KSUD" ] && [ -f "$SEL" ]; then
+    P=$(cat "$SEL" 2>/dev/null)
+    [ -n "$P" ] && [ -x "$P" ] && KSUD="$P"
+fi
+
+# 3) আমাদের ম্যানেজারের APK-তে থাকা libtile.so
+if [ -z "$KSUD" ]; then
     KSUD=$(find /data/app -path '*/com.acme.tileblitz*/lib/arm64/libtile.so' 2>/dev/null | head -1)
+fi
 
-    # 1b) any app that ships our daemon, whatever its package name
-    if [ -z "$KSUD" ]; then
-        KSUD=$(find /data/app -name 'libtile.so' 2>/dev/null | head -1)
-    fi
+# 4) যেই অ্যাপই হোক, libtile.so থাকলেই চলবে
+if [ -z "$KSUD" ]; then
+    KSUD=$(find /data/app -name 'libtile.so' 2>/dev/null | head -1)
+fi
 
-    # 2) KernelSU Manager
-    if [ -z "$KSUD" ]; then
-        KSUD=$(find /data/app -path '*/me.weishu.kernelsu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
-    fi
+# 5) আগেই ইনস্টল হওয়া আমাদের প্রাইভেট ডেমন
+if [ -z "$KSUD" ] && [ -x /data/adb/.dusk ]; then
+    KSUD=/data/adb/.dusk
+fi
 
-    # 3) ReSukiSU Manager
-    if [ -z "$KSUD" ]; then
-        KSUD=$(find /data/app -path '*/com.resukisu.resukisu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
-    fi
+# 6) KernelSU manager (fallback)
+if [ -z "$KSUD" ]; then
+    KSUD=$(find /data/app -path '*/me.weishu.kernelsu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
+fi
 
-    # 4) system loader
-    if [ -z "$KSUD" ]; then
-        KSUD=/data/adb/ksu/bin/ksud
-    fi
+# 7) ReSukiSU manager (fallback)
+if [ -z "$KSUD" ]; then
+    KSUD=$(find /data/app -path '*/com.resukisu.resukisu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
 fi
 
 if [ -n "$KSUD" ] && [ -f "$KSUD" ] && [ ! -x "$KSUD" ]; then
     chmod 755 "$KSUD" 2>/dev/null
 fi
 if [ -z "$KSUD" ] || [ ! -x "$KSUD" ]; then
+    echo "no root manager daemon found (libtile.so / libksud.so)" >&2
     exit 1
 fi
 
 KVER=$(uname -r | cut -d. -f1-2)
 AVER=$(uname -r | grep -o 'android[0-9]*')
 if [ -z "$KVER" ] || [ -z "$AVER" ]; then
+    echo "cannot derive KMI from uname -r" >&2
     exit 2
 fi
 
+# ksud নিজেই এই নামগুলো ব্যবহার করে: late-load + embedded <kmi>_kernelsu.ko
 exec "$KSUD" late-load --kmi "${AVER}-${KVER}" --allow-shell
