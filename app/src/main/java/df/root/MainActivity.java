@@ -575,4 +575,9 @@ public class MainActivity extends AppCompatActivity implements IReporter {
             mMain.post(this::updateRunAvailability);
         }
     }
+
+    private void refreshManager() {
+        binding.managerStatus.setText(ManagerPicker.status(this));
+        ManagerPicker.syncSelection(this);
+    }
 }
