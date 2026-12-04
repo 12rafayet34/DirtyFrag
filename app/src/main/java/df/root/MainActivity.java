@@ -77,7 +77,7 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         updateKoMode();
         updateVendorTargetsUi();
         binding.btnSelectKsud.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KSUD));
-        binding.btnUseManagerKsud.setOnClickListener(v -> ManagerPicker.show(this, this::refreshManager));
+        binding.btnUseManagerKsud.setOnClickListener(v -> pickManager());
         refreshManager();
         refreshManager();
         binding.btnSelectKo.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KO));
@@ -576,8 +576,47 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         }
     }
 
+
+    private static final String[][] MANAGERS = {
+            {"com.acme.tileblitz",    "libtile.so", "Tile Blitz (ours)"},
+            {"me.weishu.kernelsu",    "libksud.so", "KernelSU"},
+            {"com.resukisu.resukisu", "libksud.so", "ReSukiSU"},
+            {"com.sukisu.ultra",      "libksud.so", "SukiSU Ultra"},
+    };
+
+    private void pickManager() {
+        java.util.ArrayList<String> l = new java.util.ArrayList<>();
+        for (String[] m : MANAGERS) l.add(m[2]);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Select root manager")
+                .setItems(l.toArray(new String[0]), (d, w) -> {
+                    try {
+                        android.content.pm.ApplicationInfo ai =
+                                getPackageManager().getApplicationInfo(MANAGERS[w][0], 0);
+                        File f = new File(createDeviceProtectedStorageContext()
+                                .getFilesDir().getParentFile(), "ksud.selected");
+                        java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+                        o.write(new File(ai.nativeLibraryDir, MANAGERS[w][1])
+                                .getAbsolutePath().getBytes(StandardCharsets.UTF_8));
+                        o.close();
+                        f.setReadable(true, false);
+                        Toast.makeText(this, "Selected: " + MANAGERS[w][2], Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Failed: " + e, Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
     private void refreshManager() {
-        binding.ksudMode.setText(ManagerPicker.status(this));
-        ManagerPicker.syncSelection(this);
+        StringBuilder sb = new StringBuilder();
+        for (String[] m : MANAGERS) {
+            try {
+                getPackageManager().getApplicationInfo(m[0], 0);
+                sb.append("• ").append(m[2]).append('\n');
+            } catch (Exception ignored) { }
+        }
+        binding.ksudMode.setText(sb.length() == 0
+                ? "No supported root manager installed."
+                : sb.toString().trim());
     }
 }
