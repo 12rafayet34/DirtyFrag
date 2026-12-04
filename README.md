@@ -132,3 +132,29 @@ This project builds on work from:
 - DirtyFrag PoC and related code: <https://github.com/lsposed/lspromise>
 - SELinux helper module work: <https://github.com/polygraphene/DFReroot>
 - Unprivileged XFRM socket method: <https://github.com/combeng6th/DirtyInit>
+
+---
+
+## Custom manager handoff (this fork)
+
+This build hands the temporary root over to a custom root-manager daemon instead
+of a stock `ksud` name. Lookup order used by `app/src/main/assets/ksud`:
+
+1. `<device-protected data dir>/ksud.custom` (manual file pick)
+2. `<device-protected data dir>/ksud.selected` (chosen in the UI)
+3. `/data/app/*/com.acme.tileblitz*/lib/arm64/libtile.so`
+4. any `/data/app/**/libtile.so`
+5. `/data/adb/.dusk` (already-installed private daemon)
+6. `me.weishu.kernelsu` → `libksud.so` (third-party fallback)
+7. `com.resukisu.resukisu` → `libksud.so` (third-party fallback)
+8. `/data/adb/ksu/bin/ksud` (last resort)
+
+The daemon is always invoked as:
+
+    <daemon> late-load --kmi <androidNN-major.minor> --allow-shell
+
+Manager selection lives on the home screen ("Root manager" card) and in
+Settings; the chosen daemon path is written to `ksud.selected`.
+
+> Based on DirtyFrag (ankitrawatgit) / DFRoot. Keep upstream credit.
+> Personal use only — this app contains a kernel-exploit payload.

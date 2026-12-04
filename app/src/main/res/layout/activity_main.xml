@@ -23,9 +23,9 @@
             android:minHeight="72dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:title="DirtyFrag Android Root"
+            android:title="DirtyFrag"
             android:titleTextColor="@color/ink"
-            app:subtitle="Experimental Android root"
+            app:subtitle="Temporary root loader"
             app:subtitleTextColor="@color/secondary_ink"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
             app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall" />
