@@ -77,8 +77,8 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         updateKoMode();
         updateVendorTargetsUi();
         binding.btnSelectKsud.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KSUD));
-        binding.btnUseManagerKsud.setOnClickListener(v -> useManagerKsud());
-        binding.btnPickManager.setOnClickListener(v -> ManagerPicker.show(this, this::refreshManager));
+        binding.btnUseManagerKsud.setOnClickListener(v -> ManagerPicker.show(this, this::refreshManager));
+        refreshManager();
         refreshManager();
         binding.btnSelectKo.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KO));
         binding.btnUseBundledKo.setOnClickListener(v -> useBundledKo());
@@ -577,7 +577,7 @@ public class MainActivity extends AppCompatActivity implements IReporter {
     }
 
     private void refreshManager() {
-        binding.managerStatus.setText(ManagerPicker.status(this));
+        binding.ksudMode.setText(ManagerPicker.status(this));
         ManagerPicker.syncSelection(this);
     }
 }
