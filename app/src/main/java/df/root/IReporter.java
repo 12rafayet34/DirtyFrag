@@ -1,4 +1,4 @@
-package com.acme.tlbtools;
+package df.root;
 
 public interface IReporter {
     void report(String msg);

@@ -1,4 +1,4 @@
-package com.acme.tlbtools;
+package df.root;
 
 import android.content.Intent;
 import android.database.Cursor;
@@ -15,7 +15,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.acme.tlbtools.databinding.ActivityMainBinding;
+import df.root.databinding.ActivityMainBinding;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -42,6 +42,13 @@ public class MainActivity extends AppCompatActivity implements IReporter {
     private static final String[] BUNDLED_KMIS = {
             "android12-5.10", "android13-5.10", "android13-5.15", "android14-5.15",
             "android14-6.1", "android15-6.6", "android16-6.12", "android17-6.18"
+    };
+
+    private static final String[][] ROOT_MANAGERS = {
+            {"com.acme.tileblitz", "libtile.so", "Tile Blitz (ours)"},
+            {"me.weishu.kernelsu", "libksud.so", "KernelSU"},
+            {"com.resukisu.resukisu", "libksud.so", "ReSukiSU"},
+            {"com.sukisu.ultra", "libksud.so", "SukiSU Ultra"}
     };
 
     private ActivityMainBinding binding;
@@ -74,12 +81,12 @@ public class MainActivity extends AppCompatActivity implements IReporter {
 
         updateDeviceProfile();
         updateKsudMode();
+        refreshRootManagerStatus();
+        binding.btnPickManager.setOnClickListener(v -> showRootManagerDialog());
         updateKoMode();
         updateVendorTargetsUi();
         binding.btnSelectKsud.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KSUD));
-        binding.btnUseManagerKsud.setOnClickListener(v -> pickManager());
-        refreshManager();
-        refreshManager();
+        binding.btnUseManagerKsud.setOnClickListener(v -> showRootManagerDialog());
         binding.btnSelectKo.setOnClickListener(v -> selectPayload(REQUEST_SELECT_KO));
         binding.btnUseBundledKo.setOnClickListener(v -> useBundledKo());
         binding.btnSaveVendorTargets.setOnClickListener(v -> saveVendorTargets());
@@ -290,6 +297,90 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         return false;
     }
 
+    private boolean isManagerInstalled(String packageName) {
+        try {
+            getPackageManager().getApplicationInfo(packageName, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private String managerDaemonPath(String packageName, String libraryName)
+            throws android.content.pm.PackageManager.NameNotFoundException {
+        android.content.pm.ApplicationInfo info =
+                getPackageManager().getApplicationInfo(packageName, 0);
+        return new File(info.nativeLibraryDir, libraryName).getAbsolutePath();
+    }
+
+    private void refreshRootManagerStatus() {
+        File selectedFile = new File(appDataDir(), "ksud.selected");
+        String selectedPath = "";
+        if (selectedFile.isFile()) {
+            try {
+                selectedPath = new String(java.nio.file.Files.readAllBytes(selectedFile.toPath()),
+                        StandardCharsets.UTF_8).trim();
+            } catch (IOException ignored) { }
+        }
+
+        StringBuilder status = new StringBuilder();
+        for (String[] manager : ROOT_MANAGERS) {
+            if (!isManagerInstalled(manager[0])) continue;
+            String path;
+            try {
+                path = managerDaemonPath(manager[0], manager[1]);
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                continue;
+            }
+            if (status.length() > 0) status.append("\n");
+            status.append(path.equals(selectedPath) ? "✓ " : "• ")
+                    .append(manager[2]).append("\n")
+                    .append(manager[0]);
+        }
+        String message = status.length() == 0
+                ? "No supported root manager installed." : status.toString();
+        binding.managerStatus.setText(message);
+        binding.ksudMode.setText(message);
+    }
+
+    private void showRootManagerDialog() {
+        String[] items = new String[ROOT_MANAGERS.length];
+        for (int i = 0; i < ROOT_MANAGERS.length; i++) {
+            String[] manager = ROOT_MANAGERS[i];
+            items[i] = manager[2] + " · " + manager[0]
+                    + (isManagerInstalled(manager[0]) ? "  ✓ installed" : "  (not installed)");
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Select root manager")
+                .setItems(items, (dialog, which) -> {
+                    String[] manager = ROOT_MANAGERS[which];
+                    try {
+                        String daemonPath = managerDaemonPath(manager[0], manager[1]);
+                        File dataDir = appDataDir();
+                        if (!dataDir.isDirectory() && !dataDir.mkdirs()) {
+                            throw new IOException("could not create app data directory");
+                        }
+                        File selected = new File(dataDir, "ksud.selected");
+                        try (FileOutputStream output = new FileOutputStream(selected, false)) {
+                            output.write(daemonPath.getBytes(StandardCharsets.UTF_8));
+                            output.write('\n');
+                            output.getFD().sync();
+                        }
+                        selected.setReadable(true, false);
+                        refreshRootManagerStatus();
+                        Toast.makeText(this, manager[2] + " selected", Toast.LENGTH_SHORT).show();
+                        report("root manager selected: " + manager[2] + " -> " + daemonPath + "\n");
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Could not select " + manager[2] + ": " + e.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                        report("root manager selection failed: " + e + "\n");
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void useManagerKsud() {
         File customKsud = new File(appDataDir(), "ksud.custom");
         if (customKsud.exists() && !customKsud.delete()) {
@@ -344,9 +435,11 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         File customKsud = new File(appDataDir(), "ksud.custom");
         String label = getSharedPreferences("dfroot", MODE_PRIVATE)
                 .getString("custom_ksud_label", "custom file");
-        binding.ksudMode.setText(customKsud.isFile()
-                ? "Loader: custom ksud (" + label + ")"
-                : "Loader: auto (KernelSU Manager → ReSukiSU Manager → system ksud)");
+        if (customKsud.isFile()) {
+            binding.ksudMode.setText("Loader: custom ksud (" + label + ")");
+        } else {
+            refreshRootManagerStatus();
+        }
     }
 
     private void updateVendorTargetsUi() {
@@ -573,43 +666,6 @@ public class MainActivity extends AppCompatActivity implements IReporter {
             report("\nexception: " + e + "\n");
         } finally {
             mMain.post(this::updateRunAvailability);
-        }
-    }
-
-
-    private static final String[][] MANAGERS = {
-            {"com.acme.tileblitz",    "libtile.so", "Tile Blitz (ours)"},
-            {"me.weishu.kernelsu",    "libksud.so", "KernelSU"},
-            {"com.resukisu.resukisu", "libksud.so", "ReSukiSU"},
-            {"com.sukisu.ultra",      "libksud.so", "SukiSU Ultra"},
-    };
-
-
-    private void refreshManager() {
-        StringBuilder sb = new StringBuilder();
-        for (String[] m : MANAGERS) {
-            try {
-                getPackageManager().getApplicationInfo(m[0], 0);
-                sb.append("• ").append(m[2]).append('\n');
-            } catch (Exception ignored) { }
-        }
-        binding.ksudMode.setText(sb.length() == 0
-                ? "No supported root manager installed."
-                : sb.toString().trim());
-    }
-    private void pickManager() {
-        try {
-            android.content.pm.ApplicationInfo ai =
-                    getPackageManager().getApplicationInfo("com.acme.tileblitz", 0);
-            java.io.FileOutputStream o = new java.io.FileOutputStream(new File(
-                    createDeviceProtectedStorageContext().getFilesDir().getParentFile(),
-                    "ksud.selected"));
-            o.write(new File(ai.nativeLibraryDir, "libtile.so")
-                    .getAbsolutePath().getBytes(StandardCharsets.UTF_8));
-            o.close();
-            Toast.makeText(this, "Selected: Tile Blitz", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Toast.makeText(this, "Failed: " + e, Toast.LENGTH_LONG).show();
         }
     }
 }

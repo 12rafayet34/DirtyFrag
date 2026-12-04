@@ -91,6 +91,48 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/card_background"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Root manager"
+                        android:textColor="@color/ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/managerStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Detecting…"
+                        android:textColor="@color/secondary_ink"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPickManager"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Select root manager"
+                        app:cornerRadius="16dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardLaunch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -161,7 +203,7 @@
                         android:textStyle="bold"
                         android:letterSpacing="0.08" />
 
-                    <com.acme.tlbtools.LogScrollView
+                    <df.root.LogScrollView
                         android:id="@+id/outputScroll"
                         android:layout_width="match_parent"
                         android:layout_height="220dp"
@@ -180,7 +222,7 @@
                             android:textColor="@color/log_ink"
                             android:textIsSelectable="true"
                             android:textSize="12sp" />
-                    </com.acme.tlbtools.LogScrollView>
+                    </df.root.LogScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -263,7 +305,7 @@
                         android:id="@+id/btnUseManagerKsud"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Use automatic manager selection" />
+                        android:text="Select root manager" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -387,7 +429,7 @@
                         android:layout_marginTop="12dp"
                         android:hint="Vendor target paths">
 
-                        <com.acme.tlbtools.VendorTargetsEditText
+                        <df.root.VendorTargetsEditText
                             android:id="@+id/vendorTargetsInput"
                             android:layout_width="match_parent"
                             android:layout_height="140dp"

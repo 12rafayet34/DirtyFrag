@@ -5,12 +5,12 @@ plugins {
 val appVersionName = providers.gradleProperty("versionName").orElse("3.0-experimental")
 
 android {
-    namespace = "com.acme.tlbtools"
+    namespace = "df.root"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.acme.tlbtools"
+        applicationId = "df.root"
         minSdk = 31
         targetSdk = 36
         versionCode = 6

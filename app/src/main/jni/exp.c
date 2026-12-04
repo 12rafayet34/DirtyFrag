@@ -26,7 +26,7 @@ static jmethodID report_mid;
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved __attribute__((unused))) {
     JNIEnv *env;
     (*vm)->GetEnv(vm, (void **)&env, JNI_VERSION_1_4);
-    jclass clz = (*env)->FindClass(env, "com/acme/tlbtools/IReporter");
+    jclass clz = (*env)->FindClass(env, "df/root/IReporter");
     report_mid = (*env)->GetMethodID(env, clz, "report", "(Ljava/lang/String;)V");
     return JNI_VERSION_1_4;
 }
@@ -775,7 +775,7 @@ static int createOrphanProcess(struct Reporter *reporter) {
 static int has_marker(const char *p) { return access(p, F_OK) == 0; }
 
 JNIEXPORT jint JNICALL
-Java_com_acme_tlbtools_ExploitRunner_nativeRunAll(JNIEnv *env, jclass clz __attribute__((unused)),
+Java_df_root_ExploitRunner_nativeRunAll(JNIEnv *env, jclass clz __attribute__((unused)),
                                                jobject reporter_obj,
                                                jstring koTargetPath,
                                                jint encapPort, jint spi,
