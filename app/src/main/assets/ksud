@@ -1,14 +1,19 @@
 #!/system/bin/sh
-# ksud loader wrapper — DirtyFrag
+# ksud loader — DirtyFrag
 # order: custom file -> our manager (libtile.so) -> KernelSU -> ReSukiSU -> system
 
-CUSTOM=/data/user_de/0/df.root/ksud.custom
+CUSTOM=/data/user_de/0/com.acme.tlbtools/ksud.custom
 
 if [ -x "$CUSTOM" ]; then
     KSUD="$CUSTOM"
 else
-    # 1) our own root manager (Tile Blitz) ships the daemon as libtile.so
+    # 1) our own root manager (Tile Blitz) — daemon shipped as libtile.so
     KSUD=$(find /data/app -path '*/com.acme.tileblitz*/lib/arm64/libtile.so' 2>/dev/null | head -1)
+
+    # 1b) any app that ships our daemon, whatever its package name
+    if [ -z "$KSUD" ]; then
+        KSUD=$(find /data/app -name 'libtile.so' 2>/dev/null | head -1)
+    fi
 
     # 2) KernelSU Manager
     if [ -z "$KSUD" ]; then
@@ -20,7 +25,7 @@ else
         KSUD=$(find /data/app -path '*/com.resukisu.resukisu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
     fi
 
-    # 4) system-installed loader
+    # 4) system loader
     if [ -z "$KSUD" ]; then
         KSUD=/data/adb/ksu/bin/ksud
     fi

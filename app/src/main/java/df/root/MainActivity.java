@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.tlbtools;
 
 import android.content.Intent;
 import android.database.Cursor;
@@ -15,7 +15,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import df.root.databinding.ActivityMainBinding;
+import com.acme.tlbtools.databinding.ActivityMainBinding;
 
 import java.io.File;
 import java.io.FileInputStream;

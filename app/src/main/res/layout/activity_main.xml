@@ -161,7 +161,7 @@
                         android:textStyle="bold"
                         android:letterSpacing="0.08" />
 
-                    <df.root.LogScrollView
+                    <com.acme.tlbtools.LogScrollView
                         android:id="@+id/outputScroll"
                         android:layout_width="match_parent"
                         android:layout_height="220dp"
@@ -180,7 +180,7 @@
                             android:textColor="@color/log_ink"
                             android:textIsSelectable="true"
                             android:textSize="12sp" />
-                    </df.root.LogScrollView>
+                    </com.acme.tlbtools.LogScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -387,7 +387,7 @@
                         android:layout_marginTop="12dp"
                         android:hint="Vendor target paths">
 
-                        <df.root.VendorTargetsEditText
+                        <com.acme.tlbtools.VendorTargetsEditText
                             android:id="@+id/vendorTargetsInput"
                             android:layout_width="match_parent"
                             android:layout_height="140dp"
