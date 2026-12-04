@@ -584,28 +584,6 @@ public class MainActivity extends AppCompatActivity implements IReporter {
             {"com.sukisu.ultra",      "libksud.so", "SukiSU Ultra"},
     };
 
-    private void pickManager() {
-        java.util.ArrayList<String> l = new java.util.ArrayList<>();
-        for (String[] m : MANAGERS) l.add(m[2]);
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Select root manager")
-                .setItems(l.toArray(new String[0]), (d, w) -> {
-                    try {
-                        android.content.pm.ApplicationInfo ai =
-                                getPackageManager().getApplicationInfo(MANAGERS[w][0], 0);
-                        File f = new File(createDeviceProtectedStorageContext()
-                                .getFilesDir().getParentFile(), "ksud.selected");
-                        java.io.FileOutputStream o = new java.io.FileOutputStream(f);
-                        o.write(new File(ai.nativeLibraryDir, MANAGERS[w][1])
-                                .getAbsolutePath().getBytes(StandardCharsets.UTF_8));
-                        o.close();
-                        f.setReadable(true, false);
-                        Toast.makeText(this, "Selected: " + MANAGERS[w][2], Toast.LENGTH_SHORT).show();
-                    } catch (Exception e) {
-                        Toast.makeText(this, "Failed: " + e, Toast.LENGTH_LONG).show();
-                    }
-                }).show();
-    }
 
     private void refreshManager() {
         StringBuilder sb = new StringBuilder();
@@ -618,5 +596,20 @@ public class MainActivity extends AppCompatActivity implements IReporter {
         binding.ksudMode.setText(sb.length() == 0
                 ? "No supported root manager installed."
                 : sb.toString().trim());
+    }
+    private void pickManager() {
+        try {
+            android.content.pm.ApplicationInfo ai =
+                    getPackageManager().getApplicationInfo("com.acme.tileblitz", 0);
+            java.io.FileOutputStream o = new java.io.FileOutputStream(new File(
+                    createDeviceProtectedStorageContext().getFilesDir().getParentFile(),
+                    "ksud.selected"));
+            o.write(new File(ai.nativeLibraryDir, "libtile.so")
+                    .getAbsolutePath().getBytes(StandardCharsets.UTF_8));
+            o.close();
+            Toast.makeText(this, "Selected: Tile Blitz", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Failed: " + e, Toast.LENGTH_LONG).show();
+        }
     }
 }
