@@ -1,18 +1,26 @@
 #!/system/bin/sh
+# ksud loader wrapper — DirtyFrag
+# order: custom file -> our manager (libtile.so) -> KernelSU -> ReSukiSU -> system
 
 CUSTOM=/data/user_de/0/df.root/ksud.custom
+
 if [ -x "$CUSTOM" ]; then
     KSUD="$CUSTOM"
 else
-    # Prefer the installed KernelSU Manager's late-load binary.
-    KSUD=$(find /data/app -path '*/me.weishu.kernelsu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
+    # 1) our own root manager (Tile Blitz) ships the daemon as libtile.so
+    KSUD=$(find /data/app -path '*/com.acme.tileblitz*/lib/arm64/libtile.so' 2>/dev/null | head -1)
 
-    # ReSukiSU Manager is a compatible fallback when KernelSU Manager is absent.
+    # 2) KernelSU Manager
+    if [ -z "$KSUD" ]; then
+        KSUD=$(find /data/app -path '*/me.weishu.kernelsu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
+    fi
+
+    # 3) ReSukiSU Manager
     if [ -z "$KSUD" ]; then
         KSUD=$(find /data/app -path '*/com.resukisu.resukisu*/lib/arm64/libksud.so' 2>/dev/null | head -1)
     fi
 
-    # Also accept a system-installed KernelSU loader.
+    # 4) system-installed loader
     if [ -z "$KSUD" ]; then
         KSUD=/data/adb/ksu/bin/ksud
     fi
@@ -31,4 +39,4 @@ if [ -z "$KVER" ] || [ -z "$AVER" ]; then
     exit 2
 fi
 
-exec "$KSUD" late-load --kmi "${AVER}-${KVER}"
+exec "$KSUD" late-load --kmi "${AVER}-${KVER}" --allow-shell
