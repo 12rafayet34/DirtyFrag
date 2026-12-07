@@ -1,0 +1,42 @@
+name: Patch private manager support
+
+# One-shot: teach the app to accept the private manager's libtile.so daemon,
+# commit it, then dispatch the normal Build workflow (pushes made with
+# GITHUB_TOKEN do not trigger other workflows).
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-private-manager.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Apply patch
+        run: python3 tools/patch_private_manager.py
+
+      - name: Commit, drop this workflow, dispatch build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "patch-bot"
+          git config user.email "patch-bot@users.noreply.github.com"
+          rm -f .github/workflows/patch-private-manager.yml
+          git add -A app/src/main/java/df/root/ExploitRunner.java \
+                     app/src/main/java/df/root/MainActivity.java \
+                     .github/workflows/patch-private-manager.yml
+          git commit -m "SU manager: accept the private manager's libtile.so daemon (com.acme.tileblitz)"
+          git push
+          gh workflow run build.yml --ref master || gh workflow run build.yml --ref main || true
+          echo "patch commit: $(git rev-parse --short HEAD)"
