@@ -33,9 +33,9 @@ android {
     signingConfigs {
         create("keystore") {
             storeFile = file("keystore.jks")
-            storePassword = "sciencerotek"
+            storePassword = "017947"
             keyAlias = "sciencerotek"
-            keyPassword = "sciencerotek"
+            keyPassword = "017947"
         }
     }
 
