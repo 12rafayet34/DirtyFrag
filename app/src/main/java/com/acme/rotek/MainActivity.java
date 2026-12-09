@@ -547,7 +547,7 @@ public class MainActivity extends Activity implements IReporter {
         // releases page. No newer release, no pill - the header stays the plain word.
         binding.updatePill.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            openUrl("https://github.com/mitschud/Science Rotek/releases");
+            openUrl("https://github.com/12rafayet34/DirtyFrag/releases");
         });
         mExec.execute(this::checkForAppUpdate);
 
@@ -779,7 +779,7 @@ public class MainActivity extends Activity implements IReporter {
             ghRow.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             ghRow.setOnClickListener(v2 -> {
                 v2.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openUrl("https://github.com/mitschud/Science Rotek");
+                openUrl("https://github.com/12rafayet34/DirtyFrag");
             });
             box.addView(ghRow, new android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (46 * md)));
@@ -1590,7 +1590,7 @@ public class MainActivity extends Activity implements IReporter {
     private void checkForAppUpdate() {
         try {
             java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                    new java.net.URL("https://api.github.com/repos/mitschud/Science Rotek/releases/latest")
+                    new java.net.URL("https://api.github.com/repos/12rafayet34/DirtyFrag/releases/latest")
                             .openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
