@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.rotek;
 
 import android.content.Context;
 
@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
  * system_server's classpath behind a signature|privileged permission. So the work happens in
  * a helper process, and the helper is this very APK: {@code app_process} is pointed at
  * {@code base.apk}, which puts framework.jar - and with it VaultKeeperManager - on its boot
- * classpath, while the harness in df.d2 drives the manager reflectively.
+ * classpath, while the harness in com.acme.rotek.d2 drives the manager reflectively.
  *
  * <p>Two gates the plain "just run it as root" approach fails:
  * <ul>
@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit;
  * named system_server, the read answers with the 32-byte record - no sepolicy rule and no
  * injection anywhere.
  *
- * <p>What this does not pretend: DirtyFrag is still not a root client where it matters.
+ * <p>What this does not pretend: Science Rotek is still not a root client where it matters.
  * Nothing here needs a rooted device - with no su binary the pill falls back to the
  * public-API reading in {@link D2Status}. Whether the owner granted su is only knowable by
  * asking, so a refused su is its own reported state instead of a guess.
@@ -104,7 +104,7 @@ final class D2Writer {
     private D2Writer() {}
 
     /**
-     * Whether some su binary is present. This does not mean DirtyFrag may use it - only the
+     * Whether some su binary is present. This does not mean Science Rotek may use it - only the
      * root manager knows, and it only says so by answering or refusing an actual call.
      */
     static boolean suPresent() {

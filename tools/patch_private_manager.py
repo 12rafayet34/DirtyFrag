@@ -3,7 +3,7 @@ import sys
 # Private (TileBlitz) manager support: it ships the ksud daemon as libtile.so
 # instead of libksud.so, and its package is com.acme.tileblitz.
 
-er = "app/src/main/java/df/root/ExploitRunner.java"
+er = "app/src/main/java/com/acme/rotek/ExploitRunner.java"
 s = open(er, encoding="utf-8").read()
 
 old = '''    static boolean hasKsud(android.content.pm.ApplicationInfo app) {
@@ -34,7 +34,7 @@ s = s.replace(old, new, 1)
 open(er, "w", encoding="utf-8").write(s)
 print("patched", er)
 
-ma = "app/src/main/java/df/root/MainActivity.java"
+ma = "app/src/main/java/com/acme/rotek/MainActivity.java"
 s = open(ma, encoding="utf-8").read()
 old = '            if (!new File(ai.nativeLibraryDir, "libksud.so").exists()) continue;'
 new = ('            if (!new File(ai.nativeLibraryDir, "libksud.so").exists()\n'

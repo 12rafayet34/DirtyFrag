@@ -1,6 +1,6 @@
 # Getting Odin back without maintenance mode: writing the DMC `at_command` flag
 
-Status quo: `app/src/main/java/df/root/D2Status.java` computes the verdict from the two
+Status quo: `app/src/main/java/com/acme/rotek/D2Status.java` computes the verdict from the two
 vault inputs an app can read (lock-screen credential, maintenance mode) and *assumes*
 `at_command = 0`. This document is about the other half: actually setting that byte, on a
 device that is rooted after the fact, with no system-app privileges.
@@ -14,7 +14,7 @@ Three bytes matter, in order:
 |---|---|---|
 | 0 | `lock` | the lock-screen credential |
 | 1 | `maintenance` | Samsung's maintenance mode |
-| 2 | `at_command` | the `AT+SUDDLMOD` / `AT+FUS` service escape hatch, and the only byte DirtyFrag writes; the vendor clears it by itself, measured gone by the second boot |
+| 2 | `at_command` | the `AT+SUDDLMOD` / `AT+FUS` service escape hatch, and the only byte Science Rotek writes; the vendor clears it by itself, measured gone by the second boot |
 
 Odin is refused (`[1, 0, 0]` -> D2 error) when there is a credential, maintenance mode is
 off and nobody authorised the device. Setting byte 2 to 1 is therefore exactly the
@@ -55,7 +55,7 @@ vault had just answered `not-authorized`.
 
 The other per-boot fact, and the reason any re-arm hangs off the exploit instead of off boot
 completion: measured four minutes into a rebooted S25 there is **no `su` on the path at all**
-(`su: inaccessible or not found`). DirtyFrag's root is a page-cache patch and dies with the
+(`su: inaccessible or not found`). Science Rotek's root is a page-cache patch and dies with the
 reboot; nothing restores it except `ExploitRunner`.
 
 ## Candidate transports
@@ -91,11 +91,11 @@ C as the last resort.
 
 It went in as an app feature rather than a KernelSU module, which is the opposite of what this
 page used to recommend - and the reason is the measurement above: a module's `service.sh` waits
-for boot, but on this device there is no root until DirtyFrag's own exploit has run, so a module
+for boot, but on this device there is no root until Science Rotek's own exploit has run, so a module
 would be a script waiting for a root that only the app can produce. The app already owns that
 step, so it owns the write too.
 
-* Expert Mode (`df.root.Expert`) arms it, as everything dangerous here. The **Recovery** pill opens
+* Expert Mode (`com.acme.rotek.Expert`) arms it, as everything dangerous here. The **Recovery** pill opens
   a card of facts, and under them two OneUI switches in that order - "Recovery Writer" is the byte
   itself, and below it "Autorun Writer" is the want. The second is named for what it does, not for
   when it happens: the automation is what is being switched, not the boot. Both sit on the card

@@ -49,7 +49,7 @@ adb push "$JAR" "$DEV_JAR" >/dev/null
 adb push "$LAUNCHER" /data/local/tmp/df-d2-launch >/dev/null
 adb shell chmod 755 /data/local/tmp/df-d2-launch >/dev/null
 adb push "$LOCAL" "$DEV_RUN" >/dev/null
-echo "running df.d2.Harness $MODE (uid $RUN_UID, process name $RUN_NAME) ..."
+echo "running com.acme.rotek.d2.Harness $MODE (uid $RUN_UID, process name $RUN_NAME) ..."
 STATUS=0
 adb shell "su -c 'sh $DEV_RUN $MODE $RUN_NAME $RUN_UID'" || STATUS=$?
 adb shell "rm -f $DEV_RUN /data/local/tmp/df-d2-launch" >/dev/null

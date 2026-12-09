@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.rotek;
 
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -18,7 +18,7 @@ import android.util.Log;
  * Since upstream 3.2 the exploit binary no longer takes a soft-reboot flag:
  * the LKM execs "bootstrap", which reads soft_reboot / su_manager /
  * disable_modules directly out of the device-encrypted prefs at
- * /data/user_de/0/df.root/shared_prefs/dfroot.xml. BootReceiver therefore
+ * /data/user_de/0/com.acme.rotek/shared_prefs/dfroot.xml. BootReceiver therefore
  * mirrors the user's choice into that key before starting the run.
  */
 public class BootReceiver extends BroadcastReceiver implements IReporter {
@@ -93,7 +93,7 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
      * MainActivity.PREF_D2_AUTO).
      *
      * <p>Both halves of this are per boot, which is why the automation exists. The vendor clears
-     * the byte at the end of every boot, and DirtyFrag's root is a page-cache patch that a reboot
+     * the byte at the end of every boot, and Science Rotek's root is a page-cache patch that a reboot
      * erases - four minutes into a rebooted S25 there is no su anywhere on the path at all, so a
      * boot-time writer that ran before ExploitRunner would simply have nothing to write with.
      *

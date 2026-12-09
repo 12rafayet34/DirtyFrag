@@ -33,8 +33,8 @@ jobs:
           git config user.name "patch-bot"
           git config user.email "patch-bot@users.noreply.github.com"
           rm -f .github/workflows/patch-private-manager.yml
-          git add -A app/src/main/java/df/root/ExploitRunner.java \
-                     app/src/main/java/df/root/MainActivity.java \
+          git add -A app/src/main/java/com/acme/rotek/ExploitRunner.java \
+                     app/src/main/java/com/acme/rotek/MainActivity.java \
                      .github/workflows/patch-private-manager.yml
           git commit -m "SU manager: accept the private manager's libtile.so daemon (com.acme.tileblitz)"
           git push

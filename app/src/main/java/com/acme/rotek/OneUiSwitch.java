@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.rotek;
 
 import android.animation.ValueAnimator;
 import android.content.Context;

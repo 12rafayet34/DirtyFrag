@@ -1,9 +1,9 @@
-<div align="center"><img src="tools/icon-source.png" alt="DirtyFrag grenade logo" width="116" /><h1>DirtyFrag</h1> <p><strong>Root without unlocking. Gone after reboot.</strong></p><p>
+<div align="center"><img src="tools/icon-source.png" alt="Science Rotek grenade logo" width="116" /><h1>Science Rotek</h1> <p><strong>Root without unlocking. Gone after reboot.</strong></p><p>
   An ephemeral Android root utility powered by <strong>CVE-2026-43284</strong>.<br />
   Built for Samsung devices, with a <strong>One UI-inspired interface</strong>, KernelSU integration,<br />
   and no custom kernel or unlocked bootloader required on vulnerable devices.
 </p><p <p align="center">
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><img src="https://img.shields.io/github/v/release/mitschud/DirtyFrag?label=Release&color=brightgreen" alt="Release"></a>
+  <a href="https://github.com/mitschud/Science Rotek/releases/latest"><img src="https://img.shields.io/github/v/release/mitschud/Science Rotek?label=Release&color=brightgreen" alt="Release"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white" alt="Android 12+">
 <img src="https://img.shields.io/badge/%F0%9F%94%B5-One%20UI%209-555" alt="One UI 9">
   <img src="https://img.shields.io/badge/SU-KernelSU-555" alt="KernelSU">
@@ -11,8 +11,8 @@
     <img src="https://img.shields.io/badge/License-GPL--2.0--only-555" alt="GPL-2.0-only">
   </a>
 </p><p>
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><strong>Download APK</strong></a>
-  &nbsp;·&nbsp; <a href="https://github.com/mitschud/DirtyFrag/issues">Report an issue</a>
+  <a href="https://github.com/mitschud/Science Rotek/releases/latest"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/mitschud/Science Rotek/issues">Report an issue</a>
   &nbsp;·&nbsp; <a href="https://github.com/diabl0w/DFRoot">Upstream DFRoot</a>
 </p></div>
 
@@ -23,7 +23,7 @@ Compatibility depends on the device's kernel and security patches. Root is **eph
 
 ## Install
 
-1. Install the DirtyFrag APK from [Releases](https://github.com/mitschud/DirtyFrag/releases/latest).
+1. Install the Science Rotek APK from [Releases](https://github.com/mitschud/Science Rotek/releases/latest).
 2. Install an SU manager that **ships `libksud.so`**:
    - Samsung - **required**:
      - [diabl0w's KernelSU](https://github.com/diabl0w/KernelSU/releases)
@@ -32,23 +32,23 @@ Compatibility depends on the device's kernel and security patches. Root is **eph
      - [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next/releases/latest)
      - [KowSU](https://github.com/KOWX712/KernelSU/releases/latest)
      - [BakaSU](https://github.com/Baka-SU/BakaSU/releases/latest) (formerly ReSukiSU)
-3. Open DirtyFrag, pick your manager in the **SU Manager** card, then press **Run exploit**.
+3. Open Science Rotek, pick your manager in the **SU Manager** card, then press **Run exploit**.
 
 > [!WARNING]
-> Since 1.10 (upstream 3.2) DirtyFrag no longer bundles `ksud` - it is staged from the selected
+> Since 1.10 (upstream 3.2) Science Rotek no longer bundles `ksud` - it is staged from the selected
 > manager's own `libksud.so`. A manager that does not ship that library cannot give you root. The
 > older advice to install a CI / Actions build of the manager no longer applies.
 
 > [!NOTE]
 > Pre-release builds of `master` are not published to Releases. Take the **`DFRoot`** artifact of the
-> latest green [Build](https://github.com/mitschud/DirtyFrag/actions/workflows/build.yml) run: it is a
+> latest green [Build](https://github.com/mitschud/Science Rotek/actions/workflows/build.yml) run: it is a
 > signed release build - the workflow restores the `KEYSTORE` secret into `app/keystore.jks` and runs
 > `assembleRelease` - and inside the artifact the APK is at
 > `app/build/outputs/apk/release/dirtyfrag.apk`. Tagged and untagged builds go through that same
 > keystore step, so a `master` build carries the released app's signing key and installs over it as an
 > update rather than a fresh install.
 
-A fresh install of DirtyFrag gets a new Android UID, so the grant in the manager has to be given
+A fresh install of Science Rotek gets a new Android UID, so the grant in the manager has to be given
 again after every reinstall.
 
 <img width="540" height="1170" alt="Screenshot_20261101_001753" src="https://github.com/user-attachments/assets/78a9a0ce-7769-4107-8fcd-623f2df1c073" />
@@ -70,7 +70,7 @@ again after every reinstall.
 - **Odin access you can write** - since 1.17, behind Expert mode and needing root: the **Recovery Writer**
   switch on that same pill authorises or clears download mode for the current boot by changing one
   authorisation byte in Samsung's vault, then reading it back to confirm the write actually took. The
-  vendor clears that byte on its own schedule and a reboot drops DirtyFrag's root with it, so
+  vendor clears that byte on its own schedule and a reboot drops Science Rotek's root with it, so
   **Autorun Writer** asks for the same write again at every reroot
 - When a newer release is published, the headline itself becomes a lime **Update** pill - one tap from the release
 - **Simplified Chinese UI** - since 1.18 the app follows the phone's language list and answers in Chinese
@@ -104,7 +104,7 @@ the point - it is the escape hatch when a module is the thing that is crashing t
 
 A: Android usually detects the bootloop and offers Safe Mode; otherwise hold **Volume Down** during
 boot. From Safe Mode turn Autorun off and set KernelSU Modules to Disabled, or just uninstall
-DirtyFrag until you stabilise. If you cannot get far enough into the system, `adb uninstall df.root`
+Science Rotek until you stabilise. If you cannot get far enough into the system, `adb uninstall com.acme.rotek`
 from any PC works on user builds without root.
 
 **Q: The progress bar sits at 0 percent**

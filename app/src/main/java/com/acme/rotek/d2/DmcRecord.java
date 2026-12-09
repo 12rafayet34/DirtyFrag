@@ -1,4 +1,4 @@
-package df.d2;
+package com.acme.rotek.d2;
 
 /**
  * The DMC policy record the Samsung bootloader consults before it accepts Odin.

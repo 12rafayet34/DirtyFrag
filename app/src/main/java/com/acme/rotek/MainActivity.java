@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.rotek;
 
 import android.app.Activity;
 import android.content.Context;
@@ -63,7 +63,7 @@ public class MainActivity extends Activity implements IReporter {
     private android.animation.ValueAnimator updateMorph;
     private TextView titleView;
     /** The headline's width in px, taken from the toolbar's own title paint - the
-     *  only paint that knows how wide "DirtyFrag" renders, and therefore how wide
+     *  only paint that knows how wide "Science Rotek" renders, and therefore how wide
      *  the update pill has to be to cover it. See showUpdatePill. */
     private int headlinePx;
     /** The last public-API reading, kept for the pill's submenu. Null until first read. */
@@ -88,7 +88,7 @@ public class MainActivity extends Activity implements IReporter {
     private boolean moduleRefresh;
 
     /** Device-protected storage context: bootstrap.c reads its prefs from
-     *  /data/user_de/0/df.root/, so every pref the exploit depends on must live
+     *  /data/user_de/0/com.acme.rotek/, so every pref the exploit depends on must live
      *  there, not in credential-protected storage. */
     private Context mDeCtx;
     /** Package name of the SU manager whose libksud.so gets staged, or null. */
@@ -430,7 +430,7 @@ public class MainActivity extends Activity implements IReporter {
             return getString(R.string.log_manager_removed,
                     line.substring(0, line.length() - removed.length()));
         }
-        String missingKsud = "libksud.so not found in ";
+        String missingKsud = "su daemon not found in ";
         if (line.startsWith(missingKsud)) {
             return getString(R.string.log_ksud_not_found, line.substring(missingKsud.length()));
         }
@@ -547,7 +547,7 @@ public class MainActivity extends Activity implements IReporter {
         // releases page. No newer release, no pill - the header stays the plain word.
         binding.updatePill.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            openUrl("https://github.com/mitschud/DirtyFrag/releases");
+            openUrl("https://github.com/mitschud/Science Rotek/releases");
         });
         mExec.execute(this::checkForAppUpdate);
 
@@ -779,7 +779,7 @@ public class MainActivity extends Activity implements IReporter {
             ghRow.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
             ghRow.setOnClickListener(v2 -> {
                 v2.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openUrl("https://github.com/mitschud/DirtyFrag");
+                openUrl("https://github.com/mitschud/Science Rotek");
             });
             box.addView(ghRow, new android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (46 * md)));
@@ -1233,7 +1233,7 @@ public class MainActivity extends Activity implements IReporter {
      * does.
      *
      * <p>The reason this exists is a reboot. It takes both halves of the download-mode answer with
-     * it - the vendor clears byte 2, and DirtyFrag's root is a page-cache patch - so on a phone
+     * it - the vendor clears byte 2, and Science Rotek's root is a page-cache patch - so on a phone
      * that has just come back the app starts with no su to ask, paints grey with "byte 2 not read
      * here, needs root", and then the owner reroots from this very screen. Nothing used to read the
      * vault again after that: the pill stayed grey, then went red only once the app was killed and
@@ -1321,7 +1321,7 @@ public class MainActivity extends Activity implements IReporter {
         for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
             if (ai.packageName.equals(getPackageName())) continue;
             if (ai.nativeLibraryDir == null) continue;
-            if (!new File(ai.nativeLibraryDir, "libksud.so").exists()) continue;
+            if (!ExploitRunner.hasKsud(ai)) continue;
             out.add(new SuManagerEntry(ai.packageName, pm.getApplicationLabel(ai)));
         }
         out.sort((a, b) -> a.label.toString().compareToIgnoreCase(b.label.toString()));
@@ -1517,7 +1517,7 @@ public class MainActivity extends Activity implements IReporter {
 
     /**
      * The headline's update state: a lime capsule exactly as wide as the word
-     * "DirtyFrag" and the same 44dp module as the two toolbar controls to its right,
+     * "Science Rotek" and the same 44dp module as the two toolbar controls to its right,
      * which wipes in from the left edge and reads "Update" in the headline's place.
      * The version number used to ride here in a small pill over the digits; the
      * headline is the app's own name, and covering it with the one thing that might
@@ -1590,12 +1590,12 @@ public class MainActivity extends Activity implements IReporter {
     private void checkForAppUpdate() {
         try {
             java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                    new java.net.URL("https://api.github.com/repos/mitschud/DirtyFrag/releases/latest")
+                    new java.net.URL("https://api.github.com/repos/mitschud/Science Rotek/releases/latest")
                             .openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
-            conn.setRequestProperty("User-Agent", "DirtyFrag");
+            conn.setRequestProperty("User-Agent", "Science Rotek");
             if (conn.getResponseCode() != 200) return;
             java.io.BufferedReader reader = new java.io.BufferedReader(
                     new java.io.InputStreamReader(conn.getInputStream()));
@@ -1818,10 +1818,10 @@ public class MainActivity extends Activity implements IReporter {
 
     // ---- what the recovery-mode submenu remembers ---------------------------------
     // Device-protected prefs, the same file bootstrap.c reads out of
-    // /data/user_de/0/df.root/.
+    // /data/user_de/0/com.acme.rotek/.
     //
     // Boot-scoped on purpose, because neither half of this survives a reboot. The byte is
-    // cleared at the end of every boot by the vendor's own design, and DirtyFrag's root is a
+    // cleared at the end of every boot by the vendor's own design, and Science Rotek's root is a
     // page-cache patch, so after a reboot there is no su at all until the exploit has run again
     // - measured on an S25 four minutes into a fresh boot: "su: inaccessible or not found". An
     // answer saved on an earlier boot is a rumour, not an answer, and the app used to show it as
@@ -2546,7 +2546,7 @@ public class MainActivity extends Activity implements IReporter {
         }
         try {
             ContentValues values = new ContentValues();
-            values.put(MediaStore.Downloads.DISPLAY_NAME, "dirtyfrag_log.txt");
+            values.put(MediaStore.Downloads.DISPLAY_NAME, "sciencerotek_log.txt");
             values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
             Uri uri = getContentResolver().insert(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);

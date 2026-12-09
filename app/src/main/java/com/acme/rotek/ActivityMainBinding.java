@@ -1,4 +1,4 @@
-package df.root;
+package com.acme.rotek;
 
 import android.view.LayoutInflater;
 import android.view.View;

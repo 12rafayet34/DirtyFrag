@@ -27,7 +27,7 @@ Honest limits. The wording is the contributor's and stays unproofread here. What
 is the matching itself: on an SM-S931B under One UI 9, putting Simplified Chinese above English in the
 system language list brought up Chinese headlines, card titles, switches and log panel on the next launch,
 and taking it back out returned English. On this vendor that list is the only lever - One UI 9 offers no
-per-app language switch for DirtyFrag, and `android:localeConfig` registers nothing there. The same
+per-app language switch for Science Rotek, and `android:localeConfig` registers nothing there. The same
 matching is what carries Chinese at API 31 and 32, where `localeConfig` (API 33) does not exist and the
 app simply follows the system locale. The saved log is the part not re-measured: `saveLog()` writes
 `logBuffer`, which the display-time translation never touches, so a Chinese session still saves English.
@@ -129,10 +129,10 @@ Based on upstream DFRoot 4.6 - 4.7, merged into this fork. `versionCode` 34, `ve
   copied to disk, nothing is injected into `system_server`, no sepolicy rule is added, and nothing stays
   resident - `ps -A` after a run holds none of it. Measured on the SM-S931B. Not watched end to end:
   booting patched firmware into Odin and seeing it accepted. The full write-up, including that gap, is
-  [docs/d2-download-mode-writer.md](https://github.com/mitschud/DirtyFrag/blob/v1.17/docs/d2-download-mode-writer.md).
+  [docs/d2-download-mode-writer.md](https://github.com/mitschud/Science Rotek/blob/v1.17/docs/d2-download-mode-writer.md).
 
 ### Autorun Writer honours its word while the app is running
-- A reboot clears the vendor byte, and DirtyFrag's root is a page-cache patch, so with the switch on and
+- A reboot clears the vendor byte, and Science Rotek's root is a page-cache patch, so with the switch on and
   Expert Mode armed the app re-reads the vault and writes the byte again at each reroot - once per root,
   because a refused `su` is a state and not a retry cue. The boot path stays, but on this vendor it
   cannot be the only one.
@@ -198,7 +198,7 @@ Based on upstream DFRoot 4.5 (upstream 4.2 - 4.5 merged into this fork).
 - `call_usermodehelper_exec` is called with `UMH_WAIT_EXEC` instead of `UMH_WAIT_PROC`, so the module no
   longer waits for the helper's exit status. That wait is the other half of the MTK reboot, and the status
   it reported is what a Samsung saw as `returned 256` in 1.15 (issue #5). The helper command is now simply
-  `touch /dev/dfm0; exec /data/user_de/0/df.root/bootstrap`, so the `exit 0` workaround from 1.15 is gone:
+  `touch /dev/dfm0; exec /data/user_de/0/com.acme.rotek/bootstrap`, so the `exit 0` workaround from 1.15 is gone:
   there is no longer a failing command at the end of the chain to mask.
 - Housekeeping around the module: it now fails its own init with `-ENODEV` to get itself unloaded, and
   bootstrap runs `rmmod dfroot` once late-load has finished and before a soft-reboot, rather than only at
@@ -244,7 +244,7 @@ Based on upstream DFRoot 4.5 (upstream 4.2 - 4.5 merged into this fork).
   into Odin. Galaxy firmwares from around April 2026 answer download mode with a D2 error while the device
   has a lock-screen credential, because `DmcService` in `system_server` writes `[lock, maintenance,
   at_command]` into a vaultkeeper trustlet in the TEE and the bootloader refuses Odin on `[1, 0, 0]`. That
-  vault is behind a signature-or-privileged permission, and DirtyFrag is deliberately not a root client - it
+  vault is behind a signature-or-privileged permission, and Science Rotek is deliberately not a root client - it
   is the tool that gets you root, so it has to work on a device that has none - which is why reading the
   vault, as an earlier attempt at this feature did, could only ever answer "unsupported" on a real Galaxy.
   Instead it reads the two inputs the vault is built from, both public API: the lock-screen credential
@@ -264,11 +264,11 @@ Based on upstream DFRoot 4.5 (upstream 4.2 - 4.5 merged into this fork).
   when there is something to launch, and a manager with no launchable activity goes to logcat.
 - The version number is out of the header and the update announcement has taken its place. The header is the
   app's name, the **Odin** control and the menu button; when the release check comes back with something newer,
-  a lime capsule wipes in from the left edge over the word **DirtyFrag** and reads **Update**, one tap from the
+  a lime capsule wipes in from the left edge over the word **Science Rotek** and reads **Update**, one tap from the
   release page. What it replaces is a small pill over the version digits, drawn inside the title's own text
   line: 10.8sp next to a 24sp word is not readable at arm's length, and it reserved its width from the first
   frame whether or not an update was flagged, which with the wider Odin pill beside it left the title ellipsized
-  - "DirtyFrag…", version pill and all. A span cannot be the 44dp module everything else in the header is, so
+  - "Science Rotek…", version pill and all. A span cannot be the 44dp module everything else in the header is, so
   the announcement is a View now, with 24dp of air on each side of its word: 158.9dp measured on a Galaxy S25
   (SM-S931B), left edge on the headline's own, 54dp still clear of the Odin pill. An up to date header pays
   nothing for it - the pill does not exist until the check answers, and the title no longer shares its line with
@@ -353,7 +353,7 @@ Based on upstream DFRoot 4.1 (upstream 3.0 - 4.1 merged into this fork).
 - the eight embedded kernel modules were rebuilt from the 4.1 `lkm/dfroot.c` (one per KMI, built by
   this repo's CI), so the shipped modules match the marker table the app reads
 
-### DirtyFrag
+### Science Rotek
 - Every run log starts with a device banner - manufacturer, model, Android version, security patch
   level and kernel version - so a pasted log can be triaged without asking follow-up questions
 - The log header is a plain "SYSTEM" line instead of a firmware build token
@@ -372,7 +372,7 @@ take root there. Use one of the Samsung builds of KernelSU or KernelSU-Next inst
 - [diabl0w's KernelSU](https://github.com/diabl0w/KernelSU/releases/tag/samsung-v1.0)
 - [zandatsu07's KernelSU-Next](https://github.com/zandatsu07/KernelSU-Next/releases/latest)
 
-Install it, pick it in DirtyFrag, and turn on Auto reboot if you want the soft reboot.
+Install it, pick it in Science Rotek, and turn on Auto reboot if you want the soft reboot.
 
 ### Not in this release: the BakaSU manager
 During this cycle the Samsung KDP/DEFEX handling was ported into BakaSU (ex-ReSukiSU) so that
@@ -399,7 +399,7 @@ Based on upstream DFRoot 3.3 (upstream 3.0 - 3.3 merged into this fork).
 - `ksud` is staged from the selected SU manager instead of being bundled with the app. The APK is
   2.9 MB instead of 6.5 MB
 
-### DirtyFrag
+### Science Rotek
 - Pick your SU manager inside the app; Run stays disabled until one is selected
 - KernelSU Modules and soft reboot now work without root
 - Autorun keeps its Expert-mode gate and its failed-run interlock

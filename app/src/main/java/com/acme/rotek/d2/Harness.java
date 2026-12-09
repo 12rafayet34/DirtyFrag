@@ -1,4 +1,4 @@
-package df.d2;
+package com.acme.rotek.d2;
 
 import java.lang.reflect.Method;
 
@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
  * Reads - and on request authorises or clears - the DMC vault that gates download mode
  * (Odin) on Samsung firmware.
  *
- * <p>The class is compiled into the DirtyFrag APK and also built as a standalone jar for adb.
+ * <p>The class is compiled into the Science Rotek APK and also built as a standalone jar for adb.
  * Either way it runs as a plain {@code app_process} started by df-d2-launch, because that is
  * what puts {@code framework.jar} on the boot classpath - which is where the vendor's own
  * {@code VaultKeeperManager} lives in this firmware. We drive that class rather than speaking

@@ -3,7 +3,7 @@
 #
 #   ./d2/build.sh            -> d2/dist/df-d2.jar, d2/dist/df-d2-launch
 #
-# The harness sources live in app/src/main/java/df/d2 - the same files the APK compiles -
+# The harness sources live in app/src/main/java/com/acme/rotek/d2 - the same files the APK compiles -
 # so the CLI path here and the app's own path cannot drift. On the device the writer runs
 # under app_process, which is what puts framework.jar (and with it the vendor's
 # VaultKeeperManager) on the boot classpath; app_process can be pointed at the installed
@@ -20,9 +20,9 @@ mkdir -p dist
 CLASSES=$(mktemp -d)
 trap 'rm -rf "$CLASSES"' EXIT
 
-javac --release 11 -Xlint:all -d "$CLASSES" ../app/src/main/java/df/d2/*.java
+javac --release 11 -Xlint:all -d "$CLASSES" ../app/src/main/java/com/acme/rotek/d2/*.java
 "${BUILD_TOOLS}d8" --release --min-api 26 --output dist/df-d2.jar \
-    "$CLASSES"/df/d2/*.class
+    "$CLASSES"/com/acme/rotek/d2/*.class
 echo "built dist/df-d2.jar (d8 from ${BUILD_TOOLS})"
 
 # The launcher exists to choose argv[0], which is the name VaultKeeperService reads out of

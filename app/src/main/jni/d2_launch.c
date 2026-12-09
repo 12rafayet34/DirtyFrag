@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
         argv[4] ? argv[4] : (char *)"system_server",
         class_path,
         (char *)"/system/bin",
-        (char *)"df.d2.Harness",
+        (char *)"com.acme.rotek.d2.Harness",
         argv[2],
         (char *)"--uid",
         argv[3],

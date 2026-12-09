@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "df.root"
+    namespace = "com.acme.rotek"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "df.root"
+        applicationId = "com.acme.rotek"
         // 31, not upstream's 32. The 32 came from upstream's initial commit and nothing here needs
         // it: nothing in the app calls an API above 31 (IpSecManager/UdpEncapsulationSocket are 28,
         // the device-protected storage context is 24, the two splash-screen theme attributes are 31,
@@ -58,7 +58,7 @@ android {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName.set("dirtyfrag.apk")
+            output.outputFileName.set("sciencerotek.apk")
         }
     }
 }
@@ -72,7 +72,7 @@ androidComponents {
     }
 
     buildFeatures {
-        // No viewbinding: df.root.ActivityMainBinding is written by hand, which keeps
+        // No viewbinding: com.acme.rotek.ActivityMainBinding is written by hand, which keeps
         // every binding.<id> call site and drops androidx.databinding:viewbinding.
         viewBinding = false
         // The toolbar version pill reads BuildConfig.VERSION_NAME, so the pill
@@ -95,7 +95,7 @@ androidComponents {
 
 dependencies {
     // Deliberately empty. The whole UI is framework widgets plus the custom views in
-    // df.root (CardStackLayout, DraggableCardView, PillButton, OneUiSwitch,
+    // com.acme.rotek (CardStackLayout, DraggableCardView, PillButton, OneUiSwitch,
     // TwoStepProgressView, BottomFadeView). appcompat, material, constraintlayout and
     // viewbinding used to sit here and pulled 40 androidx/material artifacts into the
     // APK; the replacements are documented under "1.17" in CHANGELOG.md.
