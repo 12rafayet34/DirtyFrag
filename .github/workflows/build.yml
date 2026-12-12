@@ -104,6 +104,17 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Create throwaway keystore (PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          # PR builds assemble debug, but app/build.gradle.kts signs BOTH
+          # debug and release with app/keystore.jks. Generate a throwaway
+          # keystore matching the hardcoded config so PR debug builds sign.
+          keytool -genkeypair -keystore app/keystore.jks -storetype JKS \
+            -storepass 017947 -keypass 017947 -alias sciencerotek \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DFRoot"
+          ls -l app/keystore.jks
+
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build DFRoot APK

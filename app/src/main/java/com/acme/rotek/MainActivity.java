@@ -148,7 +148,7 @@ public class MainActivity extends Activity implements IReporter {
                 // Drop internal patch/hook details and raw result markers: the
                 // app renders its own SETUP/EXPLOIT/INIT/CLEANUP headers and
                 // synthesizes a single failure line instead of the raw one.
-                if (t.contains("hook=") || t.equals("ksud start: SUCCESS")
+                if (t.contains("hook=") || t.equals("duskd start: SUCCESS")
                         || t.contains("ERROR - ")) {
                     continue;
                 }
@@ -241,13 +241,13 @@ public class MainActivity extends Activity implements IReporter {
                 || t.startsWith("bootstrap: WARNING - set partitions ro failed")) {
             setSeg2(0.57f, R.string.progress_verification, 0xFFFFFFFF);
         }
-        if (t.startsWith("bootstrap: disabling ksu modules")) {
+        if (t.startsWith("bootstrap: disabling dusk modules")) {
             setSeg2(0.71f, R.string.progress_verification, 0xFFFFFFFF);
         }
         if (t.startsWith("bootstrap: starting SU daemon")) {
             setSeg2(0.85f, R.string.progress_verification, 0xFFFFFFFF);
         }
-        if (t.equals("ksud start: SUCCESS")) {
+        if (t.equals("duskd start: SUCCESS")) {
             setSeg1(1f);
             setSeg2(1f, R.string.progress_verified, 0xFFFFFFFF);
         }
@@ -2580,7 +2580,7 @@ public class MainActivity extends Activity implements IReporter {
             rc = ExploitRunner.run(mDeCtx, this);
             if (rc != 0) {
                 String why = lastFailReason != null ? lastFailReason
-                        : rc == 1 ? "ksud nonzero exit"
+                        : rc == 1 ? "duskd nonzero exit"
                         : rc == 2 ? "check logcat & dmesg"
                         : "failed to patch files";
                 report("\n=== exploit failed: " + why + " ===\n");

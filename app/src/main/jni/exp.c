@@ -587,11 +587,11 @@ static int exploit(void) {
         { "/dev/dfmw0", "bootstrap: WARNING - clone zygote env failed",     -1 },
         { "/dev/dfm3",  "bootstrap: setting partitions ro",                 -1 },
         { "/dev/dfmw1", "bootstrap: WARNING - set partitions ro failed",    -1 },
-        { "/dev/dfm4",  "bootstrap: disabling ksu modules",                 -1 },
+        { "/dev/dfm4",  "bootstrap: disabling dusk modules",                -1 },
         { "/dev/dfme1", "bootstrap: ERROR - disable modules failed",         1 },
         { "/dev/dfm5",  "bootstrap: starting SU daemon",                    -1 },
-        { "/dev/dfm6",  "ksud start: SUCCESS",                               0 },
-        { "/dev/dfme2", "ksud start: ERROR - ksud nonzero exit",             1 },
+        { "/dev/dfm6",  "duskd start: SUCCESS",                               0 },
+        { "/dev/dfme2", "duskd start: ERROR - duskd nonzero exit",            1 },
     };
     int seen[sizeof(markers)/sizeof(markers[0])] = {0};
 
