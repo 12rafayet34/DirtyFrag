@@ -10,10 +10,10 @@
 #include <unistd.h>
 
 #define BLKROSET   0x125d
-#define KSUD_STAGE "/data/user_de/0/com.acme.rotek/ksud"
-#define KSUD       "/data/adb/ksud"
+#define KSUD_STAGE "/data/user_de/0/com.acme.rotek/duskd"
+#define KSUD       "/data/adb/.dusk"
 #define PREFS_PATH "/data/user_de/0/com.acme.rotek/shared_prefs/dfroot.xml"
-#define MODULES_DIR "/data/adb/modules"
+#define MODULES_DIR "/data/adb/pmods"
 
 static int pref_true(const char *buf, const char *key)
 {
@@ -140,7 +140,7 @@ static int late_load_running(void)
         buf[n] = '\0';
         for (int i = 0; i < n; i++)
             if (!buf[i]) buf[i] = ' ';
-        if (strstr(buf, "ksud") && strstr(buf, "late-load")) {
+        if (strstr(buf, "duskd") && strstr(buf, "late-load")) {
             found = 1;
             break;
         }
@@ -236,7 +236,7 @@ int main(void)
         touch("/dev/dfm6");
         if (soft_reboot) {
             while (late_load_running()) sleep(1);
-            run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+            run_ctx("u:r:dusk:s0", (char *[]){ KSUD, "soft-reboot", NULL });
         }
     } else {
         touch("/dev/dfme2");
