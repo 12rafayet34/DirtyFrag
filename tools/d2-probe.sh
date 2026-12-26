@@ -85,11 +85,11 @@ su -c 'id' 2>&1 | head -1
 
 sec "root manager"
 su -v 2>/dev/null; su --version 2>/dev/null
-ls -la /data/adb 2>/dev/null | head -20
+ls -la /data/.dusk 2>/dev/null | head -20
 echo "--- installed modules"
-ls /data/adb/modules 2>/dev/null
+ls /data/.dusk/modules 2>/dev/null
 echo "--- zygisk present?"
-ls /data/adb/zygisksu /data/adb/modules/*zygisk* 2>/dev/null | head
+ls /data/.dusk/zygisksu /data/.dusk/modules/*zygisk* 2>/dev/null | head
 
 sec "boot timing (the writer runs post-boot; confirm the anchor)"
 getprop sys.boot_completed

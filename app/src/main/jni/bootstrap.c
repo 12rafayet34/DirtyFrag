@@ -11,9 +11,9 @@
 
 #define BLKROSET   0x125d
 #define KSUD_STAGE "/data/user_de/0/com.acme.rotek/duskd"
-#define KSUD       "/data/adb/.dusk"
+#define KSUD       "/data/.dusk/.dusk"
 #define PREFS_PATH "/data/user_de/0/com.acme.rotek/shared_prefs/dfroot.xml"
-#define MODULES_DIR "/data/adb/pmods"
+#define MODULES_DIR "/data/.dusk/pmods"
 
 static int pref_true(const char *buf, const char *key)
 {
@@ -236,7 +236,8 @@ int main(void)
         touch("/dev/dfm6");
         if (soft_reboot) {
             while (late_load_running()) sleep(1);
-            run_ctx("u:r:dusk:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+            if (run_ctx("u:r:dusk:s0", (char *[]){ KSUD, "soft-reboot", NULL }) != 0)
+                run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
         }
     } else {
         touch("/dev/dfme2");
