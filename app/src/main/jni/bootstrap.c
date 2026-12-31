@@ -11,9 +11,70 @@
 
 #define BLKROSET   0x125d
 #define KSUD_STAGE "/data/user_de/0/com.acme.rotek/duskd"
-#define KSUD       "/data/.dusk/.dusk"
 #define PREFS_PATH "/data/user_de/0/com.acme.rotek/shared_prefs/dfroot.xml"
-#define MODULES_DIR "/data/.dusk/pmods"
+
+/* The private manager keeps its data under /data/.dusk, the public/others build
+ * (NimbusSU) under /data/adb. Detect whichever one is installed. */
+#define PRIVATE_BASE "/data/.dusk"
+#define OTHERS_BASE  "/data/adb"
+
+static const char *manager_base(void)
+{
+    static char base[32];
+    char probe[96];
+
+    if (base[0]) return base;
+
+    snprintf(probe, sizeof(probe), "%s/.dusk", PRIVATE_BASE);
+    if (access(probe, F_OK) == 0) {
+        snprintf(base, sizeof(base), "%s", PRIVATE_BASE);
+        return base;
+    }
+
+    snprintf(probe, sizeof(probe), "%s/.dusk", OTHERS_BASE);
+    if (access(probe, F_OK) == 0) {
+        snprintf(base, sizeof(base), "%s", OTHERS_BASE);
+        return base;
+    }
+
+    snprintf(base, sizeof(base), "%s", PRIVATE_BASE);
+    return base;
+}
+
+static const char *ksud_path(void)
+{
+    static char path[96];
+
+    snprintf(path, sizeof(path), "%s/.dusk", manager_base());
+    return path;
+}
+
+static const char *modules_dir(void)
+{
+    static char path[96];
+
+    snprintf(path, sizeof(path), "%s/pmods", manager_base());
+    return path;
+}
+
+/* The manager's old, public "bin" directory (before the rename) must not stay
+ * behind - it leaks a ksud / busybox footprint. Remove the known entries and the
+ * directory itself. */
+static void cleanup_legacy_bin(void)
+{
+    static const char *names[] = {
+        "ksud", "dusk", "duskd", "resetprop", "duskprop", "ksu_susfs", "dusksusfs",
+        "busybox", "duskbox", "bootctl", "duskctl",
+    };
+    char dir[96], path[160];
+
+    snprintf(dir, sizeof(dir), "%s/dusk/bin", manager_base());
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
+        unlink(path);
+    }
+    rmdir(dir);
+}
 
 static int pref_true(const char *buf, const char *key)
 {
@@ -178,7 +239,7 @@ static void touch(const char *path)
  * otherwise loads on the next boot and bootloops the device. */
 static int disable_modules(void)
 {
-    DIR *dir = opendir(MODULES_DIR);
+    DIR *dir = opendir(modules_dir());
     if (!dir) {
         /* A manager that has never had a module installed has no MODULES_DIR at all, and this step
          * exists only so that no module is left enabled - which an absent directory already
@@ -198,7 +259,7 @@ static int disable_modules(void)
         if (ent->d_name[0] == '.')
             continue;
         char path[256];
-        snprintf(path, sizeof(path), MODULES_DIR "/%s/disable", ent->d_name);
+        snprintf(path, sizeof(path), "%s/%s/disable", modules_dir(), ent->d_name);
         touch(path);
     }
     closedir(dir);
@@ -232,12 +293,14 @@ int main(void)
     }
 
     touch("/dev/dfm5");    
+    cleanup_legacy_bin();
+
     if (run_ctx(NULL, (char *[]){ KSUD_STAGE, "late-load", "--package-name", su_manager, NULL }) == 0) {
         touch("/dev/dfm6");
         if (soft_reboot) {
             while (late_load_running()) sleep(1);
-            if (run_ctx("u:r:dusk:s0", (char *[]){ KSUD, "soft-reboot", NULL }) != 0)
-                run_ctx("u:r:ksu:s0", (char *[]){ KSUD, "soft-reboot", NULL });
+            if (run_ctx("u:r:dusk:s0", (char *[]){ ksud_path(), "soft-reboot", NULL }) != 0)
+                run_ctx("u:r:ksu:s0", (char *[]){ ksud_path(), "soft-reboot", NULL });
         }
     } else {
         touch("/dev/dfme2");
